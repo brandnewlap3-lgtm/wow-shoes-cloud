@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wow Shoes Cloud</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4f6;color:#20242b;font-family:Arial,sans-serif}header{background:#202b3c;color:#fff;text-align:center;padding:22px}h1{color:#ffd52a;margin:0 0 8px}nav{display:flex;gap:7px;padding:10px;background:#fff;position:sticky;top:0;z-index:2}button{border:0;border-radius:9px;padding:12px 15px;background:#16834b;color:white;font-size:15px;cursor:pointer}nav button{flex:1;background:#e5e8ed;color:#222}main{max-width:900px;margin:auto;padding:12px}.panel{background:#fff;padding:17px;border-radius:14px;margin-bottom:13px}.screen{display:none}.screen.active{display:block}label{display:block;font-weight:bold;margin:12px 0 6px}input,select{width:100%;padding:13px;border:1px solid #c9cdd3;border-radius:9px;font-size:16px;background:#fff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scanrow,.customerrow{display:grid;grid-template-columns:1fr auto;gap:8px}.plus{font-size:23px;min-width:50px}.muted{color:#68717d;font-size:13px;line-height:1.6}.line{border-bottom:1px solid #e5e7eb;padding:10px 0}.total{font-size:22px;font-weight:bold;margin:16px 0;background:#fff7d6;border:2px solid #e5bd32;border-radius:12px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}.line-total-box{margin:12px 0;background:#eef8f1;border:1px solid #8bc6a0;border-radius:10px;padding:13px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap}.danger{background:#a83232}.secondary{background:#34445a}.cartrow{display:flex;justify-content:space-between;gap:10px;align-items:center}.tag{background:#eef1f5;padding:3px 8px;border-radius:6px;font-size:12px}.hidden{display:none}#customerModal{position:fixed;inset:0;background:#0008;z-index:5;padding:18px;display:none;align-items:center;justify-content:center}#customerModal .panel{width:min(100%,440px)}@media(max-width:520px){main{padding:8px}.panel{padding:13px}.grid{grid-template-columns:1fr 1fr}}
+</style></head>
+<body>
+<header><h1>WOW SHOES</h1><div>نظام المبيعات والمخازن – نسخة تجريبية</div></header>
+<nav><button onclick="show('pos')">الكاشير</button><button onclick="show('products')">المنتجات</button><button onclick="show('customers')">العملاء</button></nav>
+<main>
+<section id="pos" class="screen active"><div class="panel">
+<h2>فاتورة بيع جديدة</h2>
+<label>العميل</label><div class="customerrow"><select id="customerSelect"></select><button class="plus" onclick="openCustomer()">＋</button></div>
+<label>مسح الباركود / كود الصنف</label><div class="scanrow"><input id="barcodeInput" placeholder="امسح الباركود هنا أو اكتب الكود" autocomplete="off"><button onclick="scanProduct()">إضافة</button></div><div class="muted">ضع المؤشر في الخانة وامسح بالاسكانر. الاسكانر الذي يعمل كلوحة مفاتيح يرسل الكود ثم Enter.</div>
+<label>اختيار الصنف</label><select id="productSelect" onchange="selectProduct()"></select>
+<div class="grid"><div><label>سعر البيع</label><input id="salePrice" type="number" min="0" step=".01"></div><div><label>الكمية</label><input id="saleQty" type="number" min="1" step="1" value="1"></div></div>
+<div class="line-total-box"><span>إجمالي الصنف</span><b id="lineTotal">0.00 جنيه</b></div><button onclick="addSelected()">إضافة للسلة</button>
+<h3>أصناف الفاتورة</h3><div id="cart"></div><div class="total"><span>إجمالي الفاتورة</span><span><b id="invoiceTotal">0.00</b> جنيه</span></div>
+<label>طريقة الدفع</label><select id="payment"><option>نقدي</option><option>محفظة</option><option>إنستا باي</option><option>فيزا</option></select>
+<button onclick="finishSale()">إتمام البيع وخصم المخزون</button>
+</div></section>
+<section id="products" class="screen"><div class="panel"><h2>إضافة صنف جديد</h2>
+<label>اسم الصنف / الموديل</label><input id="newName" placeholder="اسم الصنف">
+<div class="grid"><div><label>سعر الشراء</label><input id="newCost" type="number" min="0" step=".01"></div><div><label>سعر البيع</label><input id="newPrice" type="number" min="0" step=".01"></div><div><label>الكمية الافتتاحية</label><input id="newQty" type="number" min="0" step="1" value="0"></div><div><label>الباركود (اختياري)</label><input id="newBarcode" placeholder="يُنشأ تلقائيًا إذا تُرك فارغًا"></div></div>
+<button onclick="addProduct()">حفظ الصنف وإنشاء الباركود</button><p class="muted">يتم إنشاء كود تلقائي فريد عند ترك خانة الباركود فارغة. النسخة الحالية تحفظ البيانات على نفس الجهاز والمتصفح فقط.</p>
+<h3>قائمة المنتجات</h3><div id="productList"></div></div></section>
+<section id="customers" class="screen"><div class="panel"><h2>قاعدة العملاء</h2><div id="customerList"></div></div></section>
+</main>
+<div id="customerModal"><div class="panel"><h3>إضافة عميل جديد</h3><label>اسم العميل</label><input id="newCustomerName" placeholder="اسم العميل"><label>رقم الهاتف</label><input id="newCustomerPhone" inputmode="tel" placeholder="01xxxxxxxxx"><div class="actions" style="margin-top:14px"><button onclick="saveCustomer()">حفظ العميل</button><button class="danger" onclick="closeCustomer()">إلغاء</button></div></div></div>
+<script>
+const starter=[['5062',5,450,787.5],['5006',4,450,787.5],['2962',3,450,787.5],['3973',11,450,787.5],['5024',6,460,805],['2915',6,520,910],['5072',12,480,840],['5071',12,470,822.5],['5014',11,450,787.5],['2960',8,450,787.5],['2959',9,460,805],['5078',16,450,787.5],['2986',14,450,787.5]];
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let products=read('wow_products_v2',starter.map(a=>({code:a[0],barcode:a[0],name:'موديل '+a[0],qty:a[1],cost:a[2],price:a[3]})));
+let customers=read('wow_customers_v2',[{id:'cash',name:'عميل نقدي',phone:''}]),cart=[];
+const $=id=>document.getElementById(id),fmt=n=>(Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function save(){localStorage.setItem('wow_products_v2',JSON.stringify(products));localStorage.setItem('wow_customers_v2',JSON.stringify(customers))}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');render()}
+function render(){if(!customers.some(c=>c.id==='cash'))customers.unshift({id:'cash',name:'عميل نقدي',phone:''});$('customerSelect').innerHTML=customers.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${c.phone?' - '+esc(c.phone):''}</option>`).join('');$('productSelect').innerHTML='<option value="">اختر الصنف</option>'+products.map(p=>`<option value="${esc(p.code)}">${esc(p.name)} — ${esc(p.code)}</option>`).join('');$('productList').innerHTML=products.map(p=>`<div class="line">${esc(p.name)} | الكود: ${esc(p.code)} | الباركود: ${esc(p.barcode)} | السعر: ${fmt(p.price)} جنيه | المتاح: ${p.qty}</div>`).join('')||'لا توجد منتجات';$('customerList').innerHTML=customers.map(c=>`<div class="line"><b>${esc(c.name)}</b> ${c.phone?'— '+esc(c.phone):''}</div>`).join('');$('customerSelect').value='cash';updateLine()}
+function selectProduct(){let p=products.find(x=>x.code===$('productSelect').value);$('salePrice').value=p?Number(p.price):'';updateLine()}
+function updateLine(){$('lineTotal').textContent=fmt((Number($('salePrice').value)||0)*(Number($('saleQty').value)||0))+' جنيه'}
+$('salePrice').addEventListener('input',updateLine);$('saleQty').addEventListener('input',updateLine);
+function scanProduct(){let code=$('barcodeInput').value.trim(),p=products.find(x=>String(x.barcode)===code||String(x.code)===code);if(!p){alert('الباركود غير مسجل. أضف الصنف أولًا.');return}$('productSelect').value=p.code;selectProduct();addSelected();$('barcodeInput').value='';$('barcodeInput').focus()}
+function addSelected(){let p=products.find(x=>x.code===$('productSelect').value),price=Number($('salePrice').value),qty=Number($('saleQty').value);if(!p)return alert('اختار الصنف أولًا');if(!(price>0)||!Number.isInteger(qty)||qty<1)return alert('راجع السعر والكمية');let inCart=cart.filter(x=>x.code===p.code).reduce((s,x)=>s+x.qty,0);if(qty+inCart>p.qty)return alert('الكمية أكبر من المخزون المتاح');cart.push({code:p.code,name:p.name,price,qty});renderCart()}
+function renderCart(){$('cart').innerHTML=cart.map((x,i)=>`<div class="line cartrow"><div>${esc(x.name)} <span class="tag">${x.qty} × ${fmt(x.price)}</span><br><b>${fmt(x.qty*x.price)} جنيه</b></div><button class="danger" onclick="removeLine(${i})">حذف</button></div>`).join('')||'<div class="muted">لا توجد أصناف في الفاتورة</div>';$('invoiceTotal').textContent=fmt(cart.reduce((s,x)=>s+x.qty*x.price,0))}
+function removeLine(i){cart.splice(i,1);renderCart()}
+function finishSale(){if(!cart.length)return alert('الفاتورة فارغة');for(let x of cart){let p=products.find(p=>p.code===x.code);if(!p||p.qty<x.qty)return alert('المخزون غير كافٍ للصنف '+x.code)}cart.forEach(x=>products.find(p=>p.code===x.code).qty-=x.qty);let sale={id:'S'+Date.now(),date:new Date().toISOString(),customer:$('customerSelect').value,payment:$('payment').value,total:cart.reduce((s,x)=>s+x.qty*x.price,0),items:cart};let sales=read('wow_sales_v2',[]);sales.push(sale);localStorage.setItem('wow_sales_v2',JSON.stringify(sales));save();alert('تم تسجيل البيع التجريبي بقيمة '+fmt(sale.total)+' جنيه. طريقة الدفع: '+sale.payment+' — وتم خصم الكمية من مخزون هذا الجهاز.');cart=[];render();renderCart()}
+function makeCode(){let n;do{n='WS'+Date.now().toString().slice(-8)+Math.floor(Math.random()*90+10)}while(products.some(p=>p.code===n||p.barcode===n));return n}
+function addProduct(){let name=$('newName').value.trim(),cost=Number($('newCost').value)||0,price=Number($('newPrice').value)||0,qty=Number($('newQty').value)||0,barcode=$('newBarcode').value.trim();if(!name)return alert('اكتب اسم الصنف');if(price<=0||qty<0||!Number.isInteger(qty))return alert('راجع السعر والكمية');let code=makeCode();if(!barcode)barcode=code;if(products.some(p=>String(p.barcode)===barcode))return alert('الباركود مستخدم بالفعل');products.push({code,barcode,name,cost,price,qty});save();['newName','newCost','newPrice','newQty','newBarcode'].forEach(id=>$(id).value='');$('newQty').value='0';render();alert('تم حفظ الصنف. كود الصنف والباركود: '+code)}
+function openCustomer(){$('customerModal').style.display='flex';$('newCustomerName').focus()}
+function closeCustomer(){$('customerModal').style.display='none';$('newCustomerName').value='';$('newCustomerPhone').value=''}
+function saveCustomer(){let name=$('newCustomerName').value.trim(),phone=$('newCustomerPhone').value.trim();if(!name)return alert('اكتب اسم العميل');if(phone&&customers.some(c=>c.phone===phone))return alert('رقم الهاتف مسجل بالفعل');let c={id:'c'+Date.now(),name,phone};customers.push(c);save();render();$('customerSelect').value=c.id;closeCustomer();alert('تم حفظ العميل على هذا الجهاز')}
+$('barcodeInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();scanProduct()}});
+render();renderCart();
+</script></body></html>
