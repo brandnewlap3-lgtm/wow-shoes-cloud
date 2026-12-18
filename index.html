@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wow Shoes</title>
+<style>
+body{font-family:Arial;background:#f4f5f7;margin:0;color:#222}
+header{background:#202b3c;color:white;padding:20px;text-align:center}
+h2{color:#ffd52a}
+nav{display:flex;gap:5px;padding:10px;background:white}
+button{padding:12px;border:0;border-radius:8px;background:#26364b;color:white}
+nav button{flex:1;background:#e5e8ed;color:#222}
+main{padding:12px}
+section{display:none;background:white;padding:15px;border-radius:10px}
+section.active{display:block}
+input,select{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #ccc;border-radius:7px;box-sizing:border-box}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item{padding:10px;border-bottom:1px solid #ddd}
+.total{font-size:21px;font-weight:bold;margin:15px 0}
+.green{background:#16834b}
+</style>
+</head>
+<body>
+<header><h2>WOW SHOES</h2>نظام المبيعات والمخازن</header>
+<nav>
+<button onclick="show('pos')">الكاشير</button>
+<button onclick="show('products')">المنتجات</button>
+<button onclick="show('purchases')">المشتريات</button>
+</nav>
+<main>
+<section id="pos" class="active">
+<h3>شاشة الكاشير</h3>
+<label>اختار الموديل</label>
+<select id="productSelect" onchange="fillPrice()"></select>
+<div class="row">
+<div>سعر البيع<input id="salePrice" type="number"></div>
+<div>الكمية<input id="saleQty" type="number" value="1" min="1"></div>
+</div>
+<button class="green" onclick="addCart()">إضافة للسلة</button>
+<div id="cart"></div>
+<div class="total" id="total">الإجمالي: 0 جنيه</div>
+<button class="green" onclick="finishSale()">إتمام البيع</button>
+</section>
+<section id="products">
+<h3>إضافة منتج</h3>
+كود الموديل<input id="newCode">
+الكمية<input id="newQty" type="number">
+سعر الشراء<input id="newCost" type="number">
+سعر البيع<input id="newPrice" type="number">
+<button class="green" onclick="addProduct()">حفظ المنتج</button>
+<div id="productList"></div>
+</section>
+<section id="purchases">
+<h3>مشتريات عمرو النوبي - بيانات تجريبية</h3>
+<div id="purchaseList"></div>
+</section>
+</main>
+<script>
+const initial=[
+["5062",5,450,787.5],["5006",4,450,787.5],
+["2962",3,450,787.5],["3973",11,450,787.5],
+["5024",6,460,805],["2915",6,520,910],
+["5072",12,480,840],["5071",12,470,822.5],
+["5014",11,450,787.5],["2960",8,450,787.5],
+["2959",9,460,805],["5078",16,450,787.5],
+["2986",14,450,787.5]
+];
+let products=JSON.parse(localStorage.getItem("wowproducts")||"null");
+if(!products)products=initial.map(x=>({code:x[0],qty:x[1],cost:x[2],price:x[3]}));
+let cart=[];
+function save(){localStorage.setItem("wowproducts",JSON.stringify(products))}
+function show(id){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");render();
+}
+function render(){
+productSelect.innerHTML=products.map((p,i)=>`<option value="${i}">${p.code} - ${p.price} جنيه - المتاح ${p.qty}</option>`).join("");
+fillPrice();
+productList.innerHTML=products.map(p=>`<div class="item">${p.code} | المخزون ${p.qty} | البيع ${p.price} جنيه</div>`).join("");
+purchaseList.innerHTML=products.map(p=>`<div class="item">${p.code} - ${p.qty} قطعة - شراء ${p.cost} - بيع ${p.price}</div>`).join("");
+}
+function fillPrice(){
+let p=products[Number(productSelect.value)];
+if(p)salePrice.value=p.price;
+}
+function addProduct(){
+let code=newCode.value.trim(),qty=Number(newQty.value),cost=Number(newCost.value),price=Number(newPrice.value);
+if(!code||qty<=0||price<=0)return alert("راجع البيانات");
+products.push({code,qty,cost,price});save();render();
+alert("تم حفظ المنتج");
+}
+function addCart(){
+let p=products[Number(productSelect.value)],price=Number(salePrice.value),qty=Number(saleQty.value);
+if(!p||qty<1||price<=0)return alert("راجع السعر والكمية");
+if(qty>p.qty)return alert("الكمية أكبر من المخزون");
+cart.push({code:p.code,price,qty});renderCart();
+}
+function renderCart(){
+document.getElementById("cart").innerHTML=cart.map((x,i)=>`<div class="item">${x.code} - ${x.qty} × ${x.price} = ${x.qty*x.price} <button onclick="removeCart(${i})">حذف</button></div>`).join("");
+document.getElementById("total").textContent="الإجمالي: "+cart.reduce((s,x)=>s+x.qty*x.price,0)+" جنيه";
+}
+function removeCart(i){cart.splice(i,1);renderCart()}
+function finishSale(){
+if(!cart.length)return alert("السلة فارغة");
+for(let x of cart){
+let p=products.find(p=>p.code===x.code);
+if(!p||p.qty<x.qty)return alert("المخزون غير كافٍ: "+x.code);
+}
+cart.forEach(x=>products.find(p=>p.code===x.code).qty-=x.qty);
+save();cart=[];render();renderCart();
+alert("تم البيع وخصم المخزون");
+}
+render();renderCart();
+</script>
+</body>
+</html>
